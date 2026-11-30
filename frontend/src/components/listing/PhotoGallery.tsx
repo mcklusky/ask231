@@ -31,6 +31,9 @@ export default function PhotoGallery({ images, title }: { images: AdImage[]; tit
   const [viewerOpen, setViewerOpen] = useState(false)
   const { strip, goTo, onScroll } = useStrip(images.length, setIndex)
   const many = images.length > 1
+  // Shop style: the box takes the first photo's shape so it fills edge to edge; kept between 3:4 tall and 16:9 wide.
+  const first = images[0]
+  const ratio = first?.width && first?.height ? Math.min(Math.max(first.width / first.height, 3 / 4), 16 / 9) : 1
 
   if (!images.length) return <div className="detail-gallery"><div className="detail-main-image"><div className="listing-placeholder large"><Store size={58} /></div></div></div>
 
@@ -41,7 +44,7 @@ export default function PhotoGallery({ images, title }: { images: AdImage[]; tit
 
   return (
     <div className="detail-gallery photo-gallery">
-      <div className="detail-main-image photo-square" aria-roledescription="carousel" aria-label={`Photos of ${title}`}>
+      <div className="detail-main-image photo-square" style={{ aspectRatio: ratio }} aria-roledescription="carousel" aria-label={`Photos of ${title}`}>
         <div ref={strip} onScroll={onScroll} className={stripClass}>
           {images.map((image, i) => (
             <button key={image.id} type="button" onClick={() => { setIndex(i); setViewerOpen(true) }} className="relative h-full w-full shrink-0 snap-center cursor-zoom-in overflow-hidden" aria-label={`Open photo ${i + 1} of ${images.length} full screen`}>
