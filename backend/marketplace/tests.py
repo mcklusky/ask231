@@ -64,14 +64,14 @@ class AdvertisementApiTests(TestCase):
         self.assertEqual(self.client.delete(f"/api/market/categories/{slug}/").status_code, 204)
         self.assertFalse(Category.objects.get(slug=slug).is_active)
 
-    def test_create_ad_is_owner_managed_and_pending_ads_are_private(self):
+    def test_new_ad_goes_live_at_once_and_is_owner_managed(self):
         self.client.force_authenticate(self.seller)
         created = self.client.post("/api/market/advertisements/", self.payload, format="json")
         self.assertEqual(created.status_code, 201, created.data)
         ad = Advertisement.objects.get(slug=created.data["slug"])
-        self.assertEqual(ad.status, Advertisement.Status.PENDING)
+        self.assertEqual(ad.status, Advertisement.Status.ACTIVE)
         self.assertEqual(ad.seller, self.seller)
-        self.assertEqual(self.client.get("/api/market/advertisements/").data["count"], 0)
+        self.assertEqual(self.client.get("/api/market/advertisements/").data["count"], 1)
         self.assertEqual(self.client.get("/api/market/advertisements/mine/").data["count"], 1)
         self.client.force_authenticate(self.other_user)
         denied = self.client.patch(f"/api/market/advertisements/{ad.slug}/", {"title": "Hijacked"}, format="json")
@@ -100,12 +100,17 @@ class AdvertisementApiTests(TestCase):
         self.assertEqual(promoted.status_code, 200)
         self.assertEqual([item["slug"] for item in promoted.data], [vehicle.slug])
 
-    def test_active_ad_edit_returns_to_moderation_and_owner_can_mark_sold(self):
-        ad = Advertisement.objects.create(seller=self.seller, category=self.category, subcategory=self.subcategory, county=self.county, town=self.town, status=Advertisement.Status.ACTIVE, **self.payload_without_ids())
+    def test_edits_keep_ad_live_but_never_lift_a_suspension(self):
+        ad = Advertisement.objects.create(seller=self.seller, category=self.category, subcategory=self.subcategory, county=self.county, town=self.town, status=Advertisement.Status.SUSPENDED, rejection_reason="Scam", **self.payload_without_ids())
         self.client.force_authenticate(self.seller)
-        edited = self.client.patch(f"/api/market/advertisements/{ad.slug}/", {"title": "Updated Corolla"}, format="json")
+        edited = self.client.patch(f"/api/market/advertisements/{ad.slug}/", {"title": "Try again"}, format="json")
         self.assertEqual(edited.status_code, 200, edited.data)
-        self.assertEqual(edited.data["status"], Advertisement.Status.PENDING)
+        self.assertEqual(edited.data["status"], Advertisement.Status.SUSPENDED)
+        Advertisement.objects.filter(pk=ad.pk).update(status=Advertisement.Status.REJECTED, rejection_reason="Blurry photo")
+        fixed = self.client.patch(f"/api/market/advertisements/{ad.slug}/", {"title": "Fixed Corolla"}, format="json")
+        self.assertEqual((fixed.data["status"], fixed.data["rejection_reason"]), (Advertisement.Status.ACTIVE, ""))
+        edited = self.client.patch(f"/api/market/advertisements/{ad.slug}/", {"title": "Updated Corolla"}, format="json")
+        self.assertEqual(edited.data["status"], Advertisement.Status.ACTIVE)
         sold = self.client.post(f"/api/market/advertisements/{ad.slug}/sold/", format="json")
         self.assertEqual(sold.status_code, 200, sold.data)
         self.assertEqual(sold.data["status"], Advertisement.Status.SOLD)

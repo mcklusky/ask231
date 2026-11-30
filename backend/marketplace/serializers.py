@@ -2,6 +2,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from rest_framework.fields import IntegerField
+from . import facebook
 from .images import process_listing_photo
 from .models import Advertisement, AdvertisementImage, Category, County, SubCategory, Town, default_country, is_abroad
 
@@ -150,18 +151,24 @@ class AdvertisementSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         uploads = validated_data.pop("image_uploads", [])
-        ad = Advertisement.objects.create(seller=self.context["request"].user, **validated_data)
+        # No approval step: ads go live at once; staff can still reject or suspend them, and buyers can report them.
+        ad = Advertisement.objects.create(seller=self.context["request"].user, status=Advertisement.Status.ACTIVE, **validated_data)
         AdvertisementImage.objects.bulk_create([AdvertisementImage.from_processed(ad, photo, sort_order=index) for index, photo in enumerate(uploads)])
+        facebook.announce_approved([ad])
         return ad
 
     def update(self, instance, validated_data):
         uploads = validated_data.pop("image_uploads", [])
         for field, value in validated_data.items():
             setattr(instance, field, value)
-        # Content edits return an active or rejected advert to moderation.
-        instance.status = Advertisement.Status.PENDING
-        instance.rejection_reason = ""
+        # A fixed rejected ad (or one still pending from the old review queue) goes live; suspended, sold and expired stay as they are.
+        went_live = instance.status in (Advertisement.Status.REJECTED, Advertisement.Status.PENDING)
+        if went_live:
+            instance.status = Advertisement.Status.ACTIVE
+            instance.rejection_reason = ""
         instance.save()
+        if went_live:
+            facebook.announce_approved([instance])
         offset = instance.images.count()
         AdvertisementImage.objects.bulk_create([AdvertisementImage.from_processed(instance, photo, sort_order=offset + index) for index, photo in enumerate(uploads)])
         return instance

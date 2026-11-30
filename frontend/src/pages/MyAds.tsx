@@ -27,7 +27,7 @@ export default function MyAds() {
   const [data, setData] = useState<Paginated<Advertisement> | null>(null); const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true); const [error, setError] = useState(''); const [busy, setBusy] = useState<string | null>(null)
 
-  // A notice handed over from the post/edit form (e.g. "submitted for review") shows once as a toast.
+  // A notice handed over from the post/edit form (e.g. "your ad is live") shows once as a toast.
   useEffect(() => {
     const notice = (location.state as { notice?: string } | null)?.notice
     if (notice) { toast.success(notice); navigate(location.pathname, { replace: true, state: null }) }

@@ -37,8 +37,8 @@ export default function VerifyEmailNotice({ action = 'post ads and message selle
       <p>{message || hint}</p>
     </div>
     <div className="flex shrink-0 flex-wrap gap-2 self-center max-[480px]:w-full">
-      {usePhone && <Button asChild variant="default" className="max-[480px]:flex-1"><Link to={`/verify-phone?next=${encodeURIComponent(pathname)}`}>Enter code</Link></Button>}
-      {profile.email && state !== 'sent' && <Button type="button" variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground max-[480px]:flex-1" onClick={() => void resend()} disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Resend email link'}</Button>}
+      {usePhone && <Button asChild variant="cta" className="rounded-full px-5 font-bold max-[480px]:flex-1"><Link to={`/verify-phone?next=${encodeURIComponent(pathname)}`}>Enter code</Link></Button>}
+      {profile.email && state !== 'sent' && <Button type="button" variant={usePhone ? 'outline-accent' : 'cta'} className="rounded-full px-5 font-bold max-[480px]:flex-1" onClick={() => void resend()} disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Resend email link'}</Button>}
     </div>
   </div>
 }

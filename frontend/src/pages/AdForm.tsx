@@ -130,7 +130,8 @@ export default function AdForm() {
     try {
       const response = editing && slug ? await marketplaceApi.update(slug, body) : await marketplaceApi.create(body)
       for (const id of removeIds) await marketplaceApi.removeImage(response.data.slug, id)
-      navigate('/my-ads', { state: { notice: editing ? 'Your advertisement was updated and sent for review.' : 'Your advertisement was submitted for review.' } })
+      const live = response.data.status === 'active'
+      navigate('/my-ads', { state: { notice: !live ? 'Your changes were saved.' : editing ? 'Your changes are live.' : 'Your ad is live. Buyers can see it now.' } })
     } catch (e) { setError(messageFromError(e, 'Could not save your advertisement. Check the form and try again.')) }
     finally { setSaving(false) }
   }
@@ -256,8 +257,8 @@ export default function AdForm() {
 
         {error && <Alert variant="error">{error}</Alert>}
         <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-xl border bg-card/95 p-4 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted-foreground sm:text-sm">Your ad is reviewed by our team before it goes live.</p>
-          <Button type="submit" variant="cta" size="lg" className="w-full sm:w-auto" disabled={saving}>{saving ? <><Loader2 className="animate-spin" />Saving…</> : <><Send />{editing ? 'Save changes' : 'Submit for review'}</>}</Button>
+          <p className="text-xs text-muted-foreground sm:text-sm">Your ad goes live as soon as you post it.</p>
+          <Button type="submit" variant="cta" size="lg" className="w-full sm:w-auto" disabled={saving}>{saving ? <><Loader2 className="animate-spin" />Saving…</> : <><Send />{editing ? 'Save changes' : 'Post ad'}</>}</Button>
         </div>
       </form>
     </MarketLayout>

@@ -24,7 +24,7 @@ const sections: LegalSection[] = [
       <li>the price is in the currency you choose (L$, US$ or another) and you will honour it, subject to agreement with the buyer;</li>
       <li>you will mark the ad as sold or delete it when it is no longer available.</li>
     </ul>
-    <p>Every new or edited advertisement is reviewed by our team before it appears publicly. We may reject, edit for formatting, suspend or remove any advertisement, and we will usually tell you why.</p>
+    <p>Advertisements appear publicly as soon as you post them. Our team checks listings and reports, and we may reject, edit for formatting, suspend or remove any advertisement, and we will usually tell you why.</p>
   </> },
   { id: 'prohibited', title: 'Prohibited items and content', body: <>
     <p>You must not advertise or offer:</p>
