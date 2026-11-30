@@ -23,8 +23,8 @@ function useStrip(count: number, onIndex: (index: number) => void) {
 const stripClass = 'flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 
 /**
- * Ad page photos, shop style: every photo in the same square white box (shown whole, never cropped), edge to
- * edge on phones. Swipe (or arrows on computers) to move between them; tap to open full screen and pinch to zoom.
+ * Ad page photos, shop style: every photo in the same square white box (shown whole, never cropped), as wide
+ * as the details below it. Swipe (or arrows on computers) to move between them; tap to open full screen and pinch to zoom.
  */
 export default function PhotoGallery({ images, title }: { images: AdImage[]; title: string }) {
   const [index, setIndex] = useState(0)

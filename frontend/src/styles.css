@@ -675,10 +675,12 @@ select option[value=""]{color:var(--muted)}
 .photo-thumbs button:not(.selected){opacity:.75}
 /* Phones: swipe only. The photo fills the card width, the same width as the price card and description. */
 @media(max-width:767px){.photo-square>button{display:none}.photo-gallery .photo-thumbs{padding:10px 0}}
-/* Computers: the gallery gets the same 19px inset as the description text, so the photo spans exactly the text width. */
+/* Computers: the gallery gets the same 19px inset as the description text, so the photo spans exactly the text width.
+   Height capped at the screen minus the header above it (~180px), so on short laptops the counter stays on screen
+   (the box goes wider than tall there); never below 360px. */
 @media(min-width:768px){
   .detail-gallery.photo-gallery{padding:19px 19px 16px}
-  .photo-gallery .photo-square{border-radius:8px}
+  .photo-gallery .photo-square{max-height:max(360px,calc(100vh - 180px));border-radius:8px}
   .photo-gallery .photo-thumbs button{width:64px;height:64px}
 }
 /* The description always spans the full card width (short descriptions used to shrink it, cutting its divider short). */
