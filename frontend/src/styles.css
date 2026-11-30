@@ -669,6 +669,7 @@ select option[value=""]{color:var(--muted)}
 [data-theme="dark"] .detail-main-image.photo-square{background:#1a2727}
 .detail-gallery.photo-gallery{background:#fff}
 [data-theme="dark"] .detail-gallery.photo-gallery{background:transparent}
+.photo-square .photo-blur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(20px) brightness(.92);transform:scale(1.15)}
 .photo-square>span.photo-count{right:10px;bottom:10px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.45);font-size:12px;font-weight:600;letter-spacing:.3px}
 .photo-square>span.photo-expand{right:auto;left:10px;bottom:10px;display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:999px;background:rgba(0,0,0,.45);pointer-events:none}
 .photo-square>button{box-shadow:0 1px 6px rgba(0,0,0,.2)}

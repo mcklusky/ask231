@@ -44,7 +44,9 @@ export default function PhotoGallery({ images, title }: { images: AdImage[]; tit
       <div className="detail-main-image photo-square" aria-roledescription="carousel" aria-label={`Photos of ${title}`}>
         <div ref={strip} onScroll={onScroll} className={stripClass}>
           {images.map((image, i) => (
-            <button key={image.id} type="button" onClick={() => { setIndex(i); setViewerOpen(true) }} className="relative h-full w-full shrink-0 snap-center cursor-zoom-in" aria-label={`Open photo ${i + 1} of ${images.length} full screen`}>
+            <button key={image.id} type="button" onClick={() => { setIndex(i); setViewerOpen(true) }} className="relative h-full w-full shrink-0 snap-center cursor-zoom-in overflow-hidden" aria-label={`Open photo ${i + 1} of ${images.length} full screen`}>
+              {/* Blurred copy fills the space around photos that aren't square; the small thumbnail is enough once blurred. */}
+              <img src={image.thumbnail_url || image.image_url} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" className="photo-blur" />
               <img
                 src={image.image_url}
                 alt={image.alt_text || `${title} ${i + 1}`}
@@ -52,7 +54,7 @@ export default function PhotoGallery({ images, title }: { images: AdImage[]; tit
                 height={image.height ?? undefined}
                 loading={i === 0 ? 'eager' : 'lazy'}
                 decoding="async"
-                className="h-full w-full object-contain"
+                className="relative h-full w-full object-contain"
               />
             </button>
           ))}
