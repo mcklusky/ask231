@@ -80,7 +80,9 @@ self.addEventListener('fetch', event => {
 async function page(request) {
   const cache = await caches.open(SHELL)
   try {
-    const response = await fetch(request)
+    // Always ask the server (a cheap 304 when nothing changed): nginx sends no Cache-Control for pages, so the
+    // browser's own cache could otherwise hand back an hours-old page pointing at the previous release.
+    const response = await fetch(request, { cache: 'no-cache' })
     // Every route serves the same index.html; keep the latest copy as the offline shell.
     if (response.ok && (response.headers.get('content-type') || '').includes('text/html')) cache.put('/', response.clone())
     return response

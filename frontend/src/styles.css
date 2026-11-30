@@ -678,13 +678,12 @@ select option[value=""]{color:var(--muted)}
 .photo-thumbs button:not(.selected){opacity:.75}
 /* Phones: swipe only. The photo fills the card width, the same width as the price card and description. */
 @media(max-width:767px){.photo-square>button{display:none}.photo-gallery .photo-thumbs{padding:10px 0}}
-/* Computers: always a square, as wide as the description text (same 19px inset) when the screen is tall enough.
-   On short laptops it shrinks to the screen minus the header above it (~180px, never below 360px) so the counter
-   stays on screen, and sits centred with the thumbnails lined up under it. */
+/* Computers: the photo panel is as wide as the description text (same 19px inset); square when the screen is tall
+   enough, otherwise capped at the screen minus the header above it (~180px, never below 360px) so the counter stays
+   on screen. The blurred copy fills the whole panel, so a wider-than-tall panel still looks full. */
 @media(min-width:768px){
-  .detail-gallery.photo-gallery{padding:19px 19px 16px;--photo-size:min(100%,max(360px,calc(100vh - 180px)))}
-  .photo-gallery .photo-square,.photo-gallery .photo-thumbs{width:var(--photo-size);margin-inline:auto}
-  .photo-gallery .photo-square{border-radius:8px}
+  .detail-gallery.photo-gallery{padding:19px 19px 16px}
+  .photo-gallery .photo-square{max-height:max(360px,calc(100vh - 180px));border-radius:8px}
   .photo-gallery .photo-thumbs button{width:64px;height:64px}
 }
 /* The description always spans the full card width (short descriptions used to shrink it, cutting its divider short). */
